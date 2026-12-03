@@ -1,30 +1,22 @@
-# \# Prima Library Management System
+# Prima Library Management System
 
-# 
+A full-stack library management system featuring a Student Kiosk, an Admin Dashboard, and a dedicated Student Database.
 
-# A full-stack library management system featuring a Student Kiosk and an Admin Dashboard.
+## 🚀 How to Run
 
-# 
+### Option 1: GitHub Codespaces (Recommended)
+1. Go to your GitHub Repository.
+2. Click the **Code** button -> **Codespaces** tab -> **Create codespace on main**.
+3. Once the cloud VM opens, open the terminal and run:
+   ```bash
+   npm install
+   npm start
+   ```
+4. Click the "Open in Browser" prompt that appears in the bottom right corner.
 
-# \## 🚀 How to Run on GitHub
-
-# 
-
-# Since GitHub Pages only supports static frontend files, you have two options to run this full-stack app:
-
-# 
-
-# \### Option 1: GitHub Codespaces (Recommended for Testing)
-
-# 1\. Go to your GitHub Repository.
-
-# 2\. Click the \*\*Code\*\* button -> \*\*Codespaces\*\* tab -> \*\*Create codespace on main\*\*.
-
-# 3\. Once the cloud VM opens, open the terminal and run:
-
-# &#x20;  ```bash
-
-# &#x20;  npm install
-
-# &#x20;  npm start
-
+### Option 2: Run Locally
+1. Clone the repository: `git clone <your-repo-url>`
+2. Navigate to the folder: `cd prima-library-system`
+3. Install dependencies: `npm install`
+4. Start the server: `npm start`
+5. Open your browser to `http://localhost:3000`

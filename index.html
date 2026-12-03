@@ -11,12 +11,15 @@
         .modal.active { display: flex; align-items: center; justify-content: center; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800">
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
 
     <!-- Header -->
     <header class="bg-white shadow-sm">
         <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 class="text-2xl font-bold text-blue-700">Prima Library</h1>
+            <div>
+                <h1 class="text-2xl font-bold text-blue-700">Prima Library</h1>
+                <p class="text-xs text-gray-500 uppercase tracking-widest">Management System</p>
+            </div>
             <nav class="flex gap-6">
                 <button onclick="switchView('kiosk')" id="nav-kiosk" class="font-medium text-blue-700 border-b-2 border-blue-700 pb-1">Student Kiosk</button>
                 <button onclick="promptAdminAuth()" id="nav-admin" class="font-medium text-gray-500 hover:text-blue-700">Admin Dashboard</button>
@@ -25,44 +28,70 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 py-8">
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full">
         
         <!-- STUDENT KIOSK VIEW -->
         <div id="view-kiosk">
             <div class="text-center mb-8">
                 <h2 class="text-3xl font-bold mb-2">Self-Service Student Kiosk</h2>
-                <p class="text-gray-600">Scan or type your Student ID to check-in/out, or look up books.</p>
+                <p class="text-gray-600">Welcome to the Prima Library Kiosk</p>
+                <p class="text-sm text-gray-500 mt-2">Scan or type your Student ID to check-in or check-out of the facility, or look up books to request a checkout.</p>
+            </div>
+
+            <div class="flex justify-center gap-4 mb-8">
+                <div class="bg-blue-50 border border-blue-200 px-6 py-3 rounded-lg text-center">
+                    <p class="text-sm text-blue-600 font-medium">In Building</p>
+                    <p id="kiosk-inside" class="text-2xl font-bold text-blue-800">0</p>
+                </div>
+                <div class="bg-green-50 border border-green-200 px-6 py-3 rounded-lg text-center">
+                    <p class="text-sm text-green-600 font-medium">Books Available</p>
+                    <p id="kiosk-available" class="text-2xl font-bold text-green-800">0</p>
+                </div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-8">
                 <!-- Attendance Gate -->
                 <div class="bg-white p-6 rounded-xl shadow-sm border">
-                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">🚪 Attendance Gate Pass</h3>
-                    <p class="text-sm text-gray-500 mb-4">Record entry or exit using your Student ID.</p>
+                    <h3 class="text-xl font-bold mb-2">Attendance Gate Pass</h3>
+                    <p class="text-sm text-gray-500 mb-4">Record entry or exit using your Student ID</p>
                     <input type="text" id="gate-student-id" placeholder="Student ID Number" class="w-full p-3 border rounded-lg mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
                     <button onclick="processGate()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition">Process Gate Scan</button>
                     <div id="gate-msg" class="mt-3 text-sm text-center"></div>
+                    <p class="text-xs text-gray-400 mt-4">Scan your ID card or type your Student ID to log entry/exit. Attendance records are automatically updated in the system.</p>
                 </div>
 
-                <!-- Book Lookup & Checkout -->
+                <!-- Book Lookup -->
                 <div class="bg-white p-6 rounded-xl shadow-sm border">
-                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">📚 Book Lookup & Checkout</h3>
+                    <h3 class="text-xl font-bold mb-2">Book Lookup & Checkout</h3>
+                    <p class="text-sm text-gray-500 mb-4">Search by Book Code (BK-001) to verify availability</p>
                     <div class="flex gap-2 mb-4">
-                        <input type="text" id="search-book-code" placeholder="Book Code (e.g., BK-001)" class="flex-1 p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
-                        <button onclick="searchBook()" class="bg-gray-200 px-4 rounded-lg hover:bg-gray-300">Search</button>
+                        <input type="text" id="search-book-code" placeholder="Search..." class="flex-1 p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <select id="search-category" class="p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="">Category</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Dystopian">Dystopian</option>
+                            <option value="Science">Science</option>
+                            <option value="History">History</option>
+                        </select>
                     </div>
                     
-                    <div id="book-details" class="hidden bg-gray-50 p-4 rounded-lg mb-4">
-                        <h4 id="book-title" class="font-bold text-lg"></h4>
-                        <p id="book-author" class="text-gray-600"></p>
-                        <p class="text-sm mt-2">Available Copies: <span id="book-available" class="font-bold text-green-600"></span></p>
+                    <div id="book-details" class="hidden bg-gray-50 p-4 rounded-lg mb-4 border">
+                        <h4 id="book-title" class="font-bold text-lg">Book Title</h4>
+                        <p id="book-author" class="text-gray-600">Author Name</p>
+                        <div class="grid grid-cols-2 gap-2 mt-3 text-sm">
+                            <p>Available: <span id="book-available" class="font-bold text-green-600">0</span></p>
+                            <p>Book Code: <span id="book-code" class="font-mono">BK-000</span></p>
+                            <p>ISBN: <span id="book-isbn" class="font-mono">---</span></p>
+                            <p>Copies: <span id="book-copies" class="font-bold">0</span></p>
+                        </div>
                     </div>
 
                     <div class="border-t pt-4">
-                        <label class="text-sm font-medium text-gray-700">Your Student ID to Confirm Checkout</label>
-                        <input type="text" id="checkout-student-id" placeholder="Enter Student ID" class="w-full p-3 border rounded-lg mt-1 mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
-                        <button onclick="confirmCheckout()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">Confirm Checkout (7 Days)</button>
+                        <p class="text-xs text-gray-500 mb-3"><strong>Borrowing Terms:</strong> Books are issued for 7 calendar days. Please confirm your registered Student ID to finalize checkout.</p>
+                        <input type="text" id="checkout-student-id" placeholder="Your Student ID" class="w-full p-3 border rounded-lg mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="confirmCheckout()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">Confirm Checkout</button>
                         <div id="checkout-msg" class="mt-3 text-sm text-center"></div>
+                        <p id="no-book-msg" class="text-xs text-gray-400 text-center mt-2">No Book Selected. Enter a valid book code above to inspect details and process a borrowing request.</p>
                     </div>
                 </div>
             </div>
@@ -70,9 +99,20 @@
 
         <!-- ADMIN DASHBOARD VIEW -->
         <div id="view-admin" class="hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Administrative Workspace</h2>
+                <p class="text-sm text-gray-500">Manage catalog inventory, inspect active loans, and review attendance logs.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button onclick="exportCSV('books')" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-gray-50 shadow-sm">Export Books CSV</button>
+                <button onclick="exportCSV('loans')" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-gray-50 shadow-sm">Export Loans CSV</button>
+                <button onclick="exportCSV('attendance')" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-gray-50 shadow-sm">Export Attendance CSV</button>
+            </div>
+
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                 <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
-                    <p class="text-gray-500 text-sm">Total Books</p>
+                    <p class="text-gray-500 text-sm">Total Book Titles</p>
                     <p id="stat-books" class="text-2xl font-bold text-blue-600">0</p>
                 </div>
                 <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
@@ -90,30 +130,24 @@
             </div>
 
             <div class="bg-white rounded-xl shadow-sm border">
-                <div class="flex border-b">
-                    <button onclick="switchAdminTab('books')" id="tab-books" class="px-6 py-3 tab-active">Inventory</button>
-                    <button onclick="switchAdminTab('loans')" id="tab-loans" class="px-6 py-3 text-gray-500">Active Loans</button>
-                    <button onclick="switchAdminTab('attendance')" id="tab-attendance" class="px-6 py-3 text-gray-500">Attendance</button>
+                <div class="flex border-b overflow-x-auto">
+                    <button onclick="switchAdminTab('books')" id="tab-books" class="px-6 py-3 tab-active whitespace-nowrap">Book Inventory Catalog</button>
+                    <button onclick="switchAdminTab('loans')" id="tab-loans" class="px-6 py-3 text-gray-500 whitespace-nowrap">Active Borrow Records</button>
+                    <button onclick="switchAdminTab('attendance')" id="tab-attendance" class="px-6 py-3 text-gray-500 whitespace-nowrap">Student Attendance Logs</button>
+                    <button onclick="switchAdminTab('students')" id="tab-students" class="px-6 py-3 text-gray-500 whitespace-nowrap">Student Records</button>
                 </div>
                 
                 <div class="p-6">
-                    <!-- Add Book Form -->
-                    <div id="admin-books" class="mb-6 p-4 bg-gray-50 rounded-lg">
-                        <h4 class="font-bold mb-3">Register New Book</h4>
-                        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
-                            <input type="text" id="new-book-code" placeholder="Code" class="p-2 border rounded">
-                            <input type="text" id="new-book-title" placeholder="Title" class="p-2 border rounded">
-                            <input type="text" id="new-book-author" placeholder="Author" class="p-2 border rounded">
-                            <input type="text" id="new-book-category" placeholder="Category" class="p-2 border rounded">
-                            <button onclick="addBook()" class="bg-blue-600 text-white rounded hover:bg-blue-700">Add Book</button>
-                        </div>
+                    <div id="admin-form" class="mb-6 p-4 bg-gray-50 rounded-lg">
+                        <h4 id="form-title" class="font-bold mb-3">Register New Book Title</h4>
+                        <div id="form-fields" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
                     </div>
 
                     <!-- Tables -->
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm" id="admin-table">
-                            <thead class="bg-gray-100 text-gray-600 uppercase text-xs"></thead>
-                            <tbody id="admin-table-body"></tbody>
+                        <table class="w-full text-left text-sm">
+                            <thead id="admin-table-head" class="bg-gray-100 text-gray-600 uppercase text-xs"></thead>
+                            <tbody id="admin-table-body" class="divide-y"></tbody>
                         </table>
                     </div>
                 </div>
@@ -121,15 +155,22 @@
         </div>
     </main>
 
-    <!-- Admin Auth Modal -->
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-auto">
+        <div class="max-w-7xl mx-auto px-4 py-4 text-center text-sm text-gray-500">
+            © 2026 Prima Library Management System.
+        </div>
+    </footer>
+
+    <!-- Modal -->
     <div id="auth-modal" class="modal">
         <div class="bg-white p-6 rounded-xl shadow-xl w-96">
-            <h3 class="text-xl font-bold mb-4">Admin Authentication</h3>
-            <p class="text-sm text-gray-500 mb-4">Enter the administrative access key.</p>
+            <h3 class="text-xl font-bold mb-2">Admin Authentication Required</h3>
+            <p class="text-sm text-gray-500 mb-4">Please enter the administrative access key to inspect confidential records.</p>
             <input type="password" id="admin-passcode" placeholder="Passcode Key" class="w-full p-3 border rounded-lg mb-4 outline-none focus:ring-2 focus:ring-blue-500">
             <div class="flex gap-3">
                 <button onclick="closeModal()" class="flex-1 py-2 border rounded-lg hover:bg-gray-50">Cancel</button>
-                <button onclick="verifyAdmin()" class="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Unlock</button>
+                <button onclick="verifyAdmin()" class="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Unlock Access</button>
             </div>
             <p id="auth-error" class="text-red-500 text-sm mt-2 text-center hidden">Invalid passcode</p>
         </div>
@@ -139,6 +180,7 @@
         // --- State ---
         let currentAdminTab = 'books';
         let selectedBookCode = null;
+        let allBooks = [];
 
         // --- Navigation ---
         function switchView(view) {
@@ -147,9 +189,17 @@
             document.getElementById('nav-kiosk').className = view === 'kiosk' ? 'font-medium text-blue-700 border-b-2 border-blue-700 pb-1' : 'font-medium text-gray-500';
             document.getElementById('nav-admin').className = view === 'admin' ? 'font-medium text-blue-700 border-b-2 border-blue-700 pb-1' : 'font-medium text-gray-500';
             if (view === 'admin') loadAdminData();
+            else loadKioskStats();
         }
 
         // --- Kiosk Logic ---
+        async function loadKioskStats() {
+            const res = await fetch('/api/stats');
+            const stats = await res.json();
+            document.getElementById('kiosk-inside').innerText = stats.currentlyInside;
+            document.getElementById('kiosk-available').innerText = stats.totalAvailable;
+        }
+
         async function processGate() {
             const id = document.getElementById('gate-student-id').value.trim();
             const msgEl = document.getElementById('gate-msg');
@@ -159,31 +209,51 @@
             const data = await res.json();
             showMsg(msgEl, data.message, data.success ? 'green' : 'red');
             document.getElementById('gate-student-id').value = '';
+            loadKioskStats();
         }
 
         async function searchBook() {
-            const code = document.getElementById('search-book-code').value.trim();
+            const code = document.getElementById('search-book-code').value.trim().toLowerCase();
+            const category = document.getElementById('search-category').value;
             const detailsEl = document.getElementById('book-details');
-            if (!code) return;
-            
-            const res = await fetch(`/api/books?code=${code}`);
-            if (res.ok) {
-                const book = await res.json();
-                selectedBookCode = book.code;
-                document.getElementById('book-title').innerText = book.title;
-                document.getElementById('book-author').innerText = `by ${book.author}`;
-                document.getElementById('book-available').innerText = book.available;
+            const noBookMsg = document.getElementById('no-book-msg');
+
+            if (!code && !category) {
+                detailsEl.classList.add('hidden');
+                noBookMsg.classList.remove('hidden');
+                selectedBookCode = null;
+                return;
+            }
+
+            if (allBooks.length === 0) allBooks = await (await fetch('/api/books')).json();
+
+            let found = code ? allBooks.find(b => b.code.toLowerCase() === code) : null;
+            if (!found && category) found = allBooks.find(b => b.category.toLowerCase() === category.toLowerCase());
+
+            if (found) {
+                selectedBookCode = found.code;
+                document.getElementById('book-title').innerText = found.title;
+                document.getElementById('book-author').innerText = found.author;
+                document.getElementById('book-available').innerText = found.available;
+                document.getElementById('book-code').innerText = found.code;
+                document.getElementById('book-isbn').innerText = found.isbn;
+                document.getElementById('book-copies').innerText = found.available;
                 detailsEl.classList.remove('hidden');
+                noBookMsg.classList.add('hidden');
             } else {
                 detailsEl.classList.add('hidden');
-                alert('Book not found.');
+                noBookMsg.classList.remove('hidden');
+                selectedBookCode = null;
             }
         }
+
+        document.getElementById('search-book-code').addEventListener('input', searchBook);
+        document.getElementById('search-category').addEventListener('change', searchBook);
 
         async function confirmCheckout() {
             const studentId = document.getElementById('checkout-student-id').value.trim();
             const msgEl = document.getElementById('checkout-msg');
-            if (!selectedBookCode) return showMsg(msgEl, 'Please search and select a book first.', 'red');
+            if (!selectedBookCode) return showMsg(msgEl, 'Please select a book first.', 'red');
             if (!studentId) return showMsg(msgEl, 'Please enter your Student ID.', 'red');
 
             const res = await fetch('/api/checkout', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bookCode: selectedBookCode, studentId }) });
@@ -191,29 +261,25 @@
             if (data.success) {
                 showMsg(msgEl, `Success! Due date: ${data.loan.dueDate}`, 'green');
                 document.getElementById('checkout-student-id').value = '';
-                searchBook(); // Refresh book details
+                allBooks = []; 
+                searchBook();
+                loadKioskStats();
             } else {
                 showMsg(msgEl, data.error, 'red');
             }
         }
 
         // --- Admin Logic ---
-        function promptAdminAuth() {
-            document.getElementById('auth-modal').classList.add('active');
-        }
-        function closeModal() {
-            document.getElementById('auth-modal').classList.remove('active');
-            document.getElementById('auth-error').classList.add('hidden');
+        function promptAdminAuth() { document.getElementById('auth-modal').classList.add('active'); }
+        function closeModal() { 
+            document.getElementById('auth-modal').classList.remove('active'); 
+            document.getElementById('auth-error').classList.add('hidden'); 
         }
         async function verifyAdmin() {
             const pass = document.getElementById('admin-passcode').value;
             const res = await fetch('/api/admin/auth', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ passcode: pass }) });
-            if (res.ok) {
-                closeModal();
-                switchView('admin');
-            } else {
-                document.getElementById('auth-error').classList.remove('hidden');
-            }
+            if (res.ok) { closeModal(); switchView('admin'); } 
+            else { document.getElementById('auth-error').classList.remove('hidden'); }
         }
 
         async function loadAdminData() {
@@ -223,57 +289,127 @@
             document.getElementById('stat-loans').innerText = stats.activeLoans;
             document.getElementById('stat-visits').innerText = stats.todayVisits;
             document.getElementById('stat-inside').innerText = stats.currentlyInside;
-            
             loadAdminTab();
         }
 
         function switchAdminTab(tab) {
             currentAdminTab = tab;
-            ['books', 'loans', 'attendance'].forEach(t => {
-                document.getElementById(`tab-${t}`).className = t === tab ? 'px-6 py-3 tab-active' : 'px-6 py-3 text-gray-500';
+            ['books', 'loans', 'attendance', 'students'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if(btn) btn.className = t === tab ? 'px-6 py-3 tab-active whitespace-nowrap' : 'px-6 py-3 text-gray-500 whitespace-nowrap';
             });
-            document.getElementById('admin-books').classList.toggle('hidden', tab !== 'books');
+            
+            const formEl = document.getElementById('admin-form');
+            const formTitle = document.getElementById('form-title');
+            const formFields = document.getElementById('form-fields');
+            
+            if (tab === 'books') {
+                formEl.classList.remove('hidden');
+                formTitle.innerText = 'Register New Book Title';
+                formFields.innerHTML = `
+                    <input type="text" id="new-item-code" placeholder="Book Code" class="p-2 border rounded">
+                    <input type="text" id="new-item-title" placeholder="Book Title" class="p-2 border rounded">
+                    <input type="text" id="new-item-author" placeholder="Author" class="p-2 border rounded">
+                    <input type="text" id="new-item-category" placeholder="Category" class="p-2 border rounded">
+                    <button onclick="addNewItem()" class="bg-blue-600 text-white rounded hover:bg-blue-700">Add Book</button>
+                `;
+            } else if (tab === 'students') {
+                formEl.classList.remove('hidden');
+                formTitle.innerText = 'Register New Student';
+                formFields.innerHTML = `
+                    <input type="text" id="new-item-code" placeholder="Student ID" class="p-2 border rounded">
+                    <input type="text" id="new-item-title" placeholder="Full Name" class="p-2 border rounded">
+                    <input type="text" id="new-item-author" placeholder="Course & Section" class="p-2 border rounded">
+                    <input type="text" id="new-item-category" placeholder="Email (Optional)" class="p-2 border rounded">
+                    <button onclick="addNewItem()" class="bg-blue-600 text-white rounded hover:bg-blue-700">Add Student</button>
+                `;
+            } else {
+                formEl.classList.add('hidden');
+            }
             loadAdminTab();
         }
 
         async function loadAdminTab() {
-            const table = document.getElementById('admin-table');
-            const thead = table.querySelector('thead');
+            const thead = document.getElementById('admin-table-head');
             const tbody = document.getElementById('admin-table-body');
             thead.innerHTML = ''; tbody.innerHTML = '';
 
             if (currentAdminTab === 'books') {
-                thead.innerHTML = '<tr><th class="p-3">Code</th><th class="p-3">Title & Author</th><th class="p-3">Category</th><th class="p-3">Available</th></tr>';
+                thead.innerHTML = '<tr><th class="p-3">Code</th><th class="p-3">Title & Author</th><th class="p-3">Category</th><th class="p-3">ISBN</th><th class="p-3">Available</th></tr>';
                 const books = await (await fetch('/api/books')).json();
+                allBooks = books;
                 books.forEach(b => {
-                    tbody.innerHTML += `<tr class="border-b"><td class="p-3 font-mono">${b.code}</td><td class="p-3">${b.title} <br><span class="text-xs text-gray-500">${b.author}</span></td><td class="p-3">${b.category}</td><td class="p-3 font-bold ${b.available > 0 ? 'text-green-600' : 'text-red-600'}">${b.available}</td></tr>`;
+                    tbody.innerHTML += `<tr class="hover:bg-gray-50"><td class="p-3 font-mono">${b.code}</td><td class="p-3">${b.title} <br><span class="text-xs text-gray-500">${b.author}</span></td><td class="p-3">${b.category}</td><td class="p-3 font-mono text-xs">${b.isbn}</td><td class="p-3 font-bold ${b.available > 0 ? 'text-green-600' : 'text-red-600'}">${b.available}</td></tr>`;
                 });
             } else if (currentAdminTab === 'loans') {
-                thead.innerHTML = '<tr><th class="p-3">Tx ID</th><th class="p-3">Book</th><th class="p-3">Student</th><th class="p-3">Due Date</th><th class="p-3">Status</th></tr>';
+                thead.innerHTML = '<tr><th class="p-3">Tx ID</th><th class="p-3">Book Details</th><th class="p-3">Borrower Student</th><th class="p-3">Issued Date</th><th class="p-3">Due Date</th><th class="p-3">Status</th></tr>';
                 const loans = await (await fetch('/api/loans')).json();
                 loans.forEach(l => {
-                    tbody.innerHTML += `<tr class="border-b"><td class="p-3 font-mono text-xs">${l.id}</td><td class="p-3">${l.bookTitle}</td><td class="p-3">${l.studentId}</td><td class="p-3">${l.dueDate}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${l.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100'}">${l.status}</span></td></tr>`;
+                    tbody.innerHTML += `<tr class="hover:bg-gray-50"><td class="p-3 font-mono text-xs">${l.id}</td><td class="p-3">${l.bookTitle}</td><td class="p-3">${l.studentName || l.studentId}</td><td class="p-3">${l.issueDate}</td><td class="p-3">${l.dueDate}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${l.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100'}">${l.status}</span></td></tr>`;
                 });
-            } else {
-                thead.innerHTML = '<tr><th class="p-3">Student ID</th><th class="p-3">Date</th><th class="p-3">Time In</th><th class="p-3">Time Out</th><th class="p-3">Status</th></tr>';
+            } else if (currentAdminTab === 'attendance') {
+                thead.innerHTML = '<tr><th class="p-3">Student ID</th><th class="p-3">Student Name</th><th class="p-3">Date</th><th class="p-3">Time In</th><th class="p-3">Time Out</th><th class="p-3">Building Status</th></tr>';
                 const logs = await (await fetch('/api/attendance-logs')).json();
                 logs.reverse().forEach(a => {
-                    tbody.innerHTML += `<tr class="border-b"><td class="p-3">${a.studentId}</td><td class="p-3">${a.date}</td><td class="p-3">${a.timeIn}</td><td class="p-3">${a.timeOut || '-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${a.action === 'in' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100'}">${a.action.toUpperCase()}</span></td></tr>`;
+                    tbody.innerHTML += `<tr class="hover:bg-gray-50"><td class="p-3 font-mono">${a.studentId}</td><td class="p-3">${a.studentName}</td><td class="p-3">${a.date}</td><td class="p-3">${a.timeIn}</td><td class="p-3">${a.timeOut || '-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${a.action === 'in' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100'}">${a.action.toUpperCase()}</span></td></tr>`;
+                });
+            } else if (currentAdminTab === 'students') {
+                thead.innerHTML = '<tr><th class="p-3">Student ID</th><th class="p-3">Full Name</th><th class="p-3">Course & Section</th></tr>';
+                const students = await (await fetch('/api/students')).json();
+                students.forEach(s => {
+                    tbody.innerHTML += `<tr class="hover:bg-gray-50"><td class="p-3 font-mono">${s.id}</td><td class="p-3">${s.name}</td><td class="p-3">${s.courseAndSection}</td></tr>`;
                 });
             }
         }
 
-        async function addBook() {
-            const code = document.getElementById('new-book-code').value.trim();
-            const title = document.getElementById('new-book-title').value.trim();
-            const author = document.getElementById('new-book-author').value.trim();
-            const category = document.getElementById('new-book-category').value.trim();
+        async function addNewItem() {
+            const code = document.getElementById('new-item-code').value.trim();
+            const title = document.getElementById('new-item-title').value.trim();
+            const author = document.getElementById('new-item-author').value.trim();
+            const category = document.getElementById('new-item-category').value.trim();
             
-            if (!code || !title) return alert('Code and Title are required');
+            if (!code || !title) return alert('ID/Code and Name/Title are required');
 
-            await fetch('/api/books', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ code, title, author, category }) });
-            alert('Book added!');
-            loadAdminData();
+            let url = currentAdminTab === 'students' ? '/api/students' : '/api/books';
+            let body = currentAdminTab === 'students' 
+                ? { id: code, name: title, courseAndSection: author } 
+                : { code, title, author, category };
+
+            const res = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+            if (res.ok) {
+                alert('Added successfully!');
+                loadAdminData();
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Error adding item');
+            }
+        }
+
+        async function exportCSV(type) {
+            let url = '', filename = '', headers = [], rows = [];
+            if (type === 'books') {
+                url = '/api/books'; filename = 'books.csv';
+                headers = ['Code', 'Title', 'Author', 'Category', 'ISBN', 'Available'];
+                const data = await (await fetch(url)).json();
+                rows = data.map(b => [b.code, b.title, b.author, b.category, b.isbn, b.available]);
+            } else if (type === 'loans') {
+                url = '/api/loans'; filename = 'loans.csv';
+                headers = ['Tx ID', 'Book Title', 'Student ID', 'Student Name', 'Issue Date', 'Due Date', 'Status'];
+                const data = await (await fetch(url)).json();
+                rows = data.map(l => [l.id, l.bookTitle, l.studentId, l.studentName || '', l.issueDate, l.dueDate, l.status]);
+            } else if (type === 'attendance') {
+                url = '/api/attendance-logs'; filename = 'attendance.csv';
+                headers = ['Student ID', 'Student Name', 'Date', 'Time In', 'Time Out', 'Action'];
+                const data = await (await fetch(url)).json();
+                rows = data.map(a => [a.studentId, a.studentName, a.date, a.timeIn, a.timeOut || '', a.action]);
+            }
+
+            const csvContent = [headers.join(','), ...rows.map(r => r.map(c => `"${c}"`).join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
         }
 
         // --- Helpers ---
@@ -282,6 +418,9 @@
             el.className = `mt-3 text-sm text-center text-${color}-600`;
             setTimeout(() => el.innerText = '', 4000);
         }
+
+        // Init
+        loadKioskStats();
     </script>
 </body>
 </html>

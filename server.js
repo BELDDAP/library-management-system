@@ -15,13 +15,17 @@ app.use(express.static(path.join(__dirname))); // Serve index.html
 function getDB() {
     if (!fs.existsSync(DB_FILE)) {
         const initialData = {
+            students: [
+                { id: 'STU-001', name: 'John Doe', courseAndSection: 'BSIT - 1A' },
+                { id: 'STU-002', name: 'Jane Smith', courseAndSection: 'BSCS - 2B' }
+            ],
             books: [
                 { code: 'BK-001', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', category: 'Fiction', isbn: '9780743273565', available: 3 },
                 { code: 'BK-002', title: '1984', author: 'George Orwell', category: 'Dystopian', isbn: '9780451524935', available: 2 }
             ],
             loans: [],
             attendance: [],
-            adminPasscode: 'admin123' // Default admin passcode
+            adminPasscode: 'BossWakWak'
         };
         fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
         return initialData;
@@ -58,8 +62,11 @@ app.get('/api/stats', (req, res) => {
     db.attendance.forEach(a => { studentStatus[a.studentId] = a.action; });
     const currentlyInside = Object.values(studentStatus).filter(status => status === 'in').length;
 
+    const totalAvailable = db.books.reduce((sum, b) => sum + b.available, 0);
+
     res.json({
         totalBooks: db.books.length,
+        totalAvailable,
         activeLoans: db.loans.filter(l => l.status === 'Active').length,
         todayVisits,
         currentlyInside
@@ -72,6 +79,9 @@ app.post('/api/attendance', (req, res) => {
     if (!studentId) return res.status(400).json({ error: 'Student ID required' });
 
     const db = getDB();
+    const student = db.students.find(s => s.id === studentId);
+    const studentName = student ? student.name : `Unregistered (${studentId})`;
+
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
     const timeStr = now.toTimeString().split(' ')[0];
@@ -83,7 +93,7 @@ app.post('/api/attendance', (req, res) => {
     const record = {
         id: Date.now().toString(),
         studentId,
-        studentName: `Student-${studentId}`, // Mocking name
+        studentName,
         date: dateStr,
         timeIn: action === 'in' ? timeStr : lastRecord?.timeIn || '',
         timeOut: action === 'out' ? timeStr : '',
@@ -111,7 +121,20 @@ app.post('/api/books', (req, res) => {
     const db = getDB();
     if (db.books.find(b => b.code === code)) return res.status(400).json({ error: 'Book code exists' });
     
-    db.books.push({ code, title, author, category, isbn: isbn || '---', available: 1 });
+    db.books.push({ code, title, author, category: category || 'General', isbn: isbn || '---', available: 1 });
+    saveDB(db);
+    res.json({ success: true });
+});
+
+// Students Database
+app.get('/api/students', (req, res) => res.json(getDB().students));
+
+app.post('/api/students', (req, res) => {
+    const { id, name, courseAndSection } = req.body; // Updated to courseAndSection
+    const db = getDB();
+    if (db.students.find(s => s.id === id)) return res.status(400).json({ error: 'Student ID already exists' });
+    
+    db.students.push({ id, name, courseAndSection: courseAndSection || 'Unassigned' });
     saveDB(db);
     res.json({ success: true });
 });
@@ -125,6 +148,9 @@ app.post('/api/checkout', (req, res) => {
     if (!book) return res.status(404).json({ error: 'Book not found' });
     if (book.available <= 0) return res.status(400).json({ error: 'No copies available' });
 
+    const student = db.students.find(s => s.id === studentId);
+    const studentName = student ? student.name : `Unregistered (${studentId})`;
+
     const issueDate = new Date();
     const dueDate = new Date(issueDate);
     dueDate.setDate(dueDate.getDate() + 7); // 7 calendar days
@@ -134,6 +160,7 @@ app.post('/api/checkout', (req, res) => {
         bookCode,
         bookTitle: book.title,
         studentId,
+        studentName,
         issueDate: issueDate.toISOString().split('T')[0],
         dueDate: dueDate.toISOString().split('T')[0],
         status: 'Active'
@@ -145,7 +172,7 @@ app.post('/api/checkout', (req, res) => {
     res.json({ success: true, loan });
 });
 
-// Get Loans & Attendance Logs
+// Logs
 app.get('/api/loans', (req, res) => res.json(getDB().loans));
 app.get('/api/attendance-logs', (req, res) => res.json(getDB().attendance));
 
