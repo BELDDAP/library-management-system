@@ -1,990 +1,287 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title> Prima Library Management System</title>
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <script>
-    // Custom Tailwind Theme Extensions for Green Palette
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              300: '#86efac',
-              400: '#4ade80',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
-              800: '#166534',
-              900: '#14532d',
-              950: '#052e16',
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    /* Global Canvas Styling */
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-    }
-    
-    .tab-btn.active {
-      background-color: #15803d;
-      color: #ffffff;
-      box-shadow: 0 4px 6px -1px rgba(21, 128, 61, 0.2);
-    }
-    
-    /* Smooth Scrollbar for Tables */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prima Library Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-active { border-bottom: 2px solid #2563eb; color: #2563eb; font-weight: 600; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+    </style>
 </head>
-<body class="text-slate-800 bg-slate-50 min-h-screen flex flex-col justify-between">
+<body class="bg-gray-50 text-gray-800">
 
-  <!-- SYSTEM NAVIGATION & ROLE CONTROL BAR                                      -->
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-700">Prima Library</h1>
+            <nav class="flex gap-6">
+                <button onclick="switchView('kiosk')" id="nav-kiosk" class="font-medium text-blue-700 border-b-2 border-blue-700 pb-1">Student Kiosk</button>
+                <button onclick="promptAdminAuth()" id="nav-admin" class="font-medium text-gray-500 hover:text-blue-700">Admin Dashboard</button>
+            </nav>
+        </div>
+    </header>
 
-  <header class="bg-brand-900 text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
         
-        <!-- App Title / Logo -->
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-inner">
-            <i class="fas fa-book-bookmark text-lg"></i>
-          </div>
-          <div>
-            <span class="font-bold text-lg tracking-tight block leading-tight">Prima Library</span>
-            <span class="text-xs text-brand-200 font-mono tracking-wider">MANAGEMENT SYSTEM</span>
-          </div>
-        </div>
-
-        <!-- Role View Switcher -->
-        <div class="flex items-center bg-brand-950 p-1 rounded-xl border border-brand-800">
-          <button onclick="switchRole('kiosk')" id="roleBtnKiosk" class="tab-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 active">
-            <i class="fas fa-desktop"></i>
-            <span>Student Kiosk</span>
-          </button>
-          <button onclick="requestAdminAccess()" id="roleBtnAdmin" class="tab-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-brand-200 hover:text-white transition flex items-center gap-2">
-            <i class="fas fa-user-shield"></i>
-            <span>Admin Dashboard</span>
-            <i class="fas fa-lock text-[10px] opacity-70 ml-1" id="adminLockIcon"></i>
-          </button>
-        </div>
-
-      </div>
-    </div>
-  </header>
-
-  <!-- ALERT / NOTIFICATION BANNER CONTAINER                                    -->
-
-  <div id="alertContainer" class="fixed top-20 right-4 z-50 max-w-sm w-full space-y-2 pointer-events-none"></div>
-
-  <!-- MAIN CONTENT CONTAINER -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-grow">
-
-    <!-- VIEW 1: STUDENT KIOSK & ATTENDANCE SCANNER                              -->
-
-    <div id="kioskView" class="space-y-8">
-      
-      <!-- Hero Banner -->
-      <div class="bg-gradient-to-r from-brand-800 to-brand-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
-        <div class="space-y-2 max-w-xl text-center md:text-left">
-          <span class="bg-brand-700/60 text-brand-200 text-xs font-semibold px-3 py-1 rounded-full border border-brand-600 inline-block">
-            Self-Service Student Kiosk
-          </span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome to the Prima Library Kiosk</h1>
-          <p class="text-brand-100 text-sm leading-relaxed">
-            Scan or type your Student ID to check-in or check-out of the facility, or look up books to request a checkout.
-          </p>
-        </div>
-        <div class="flex gap-4">
-          <div class="bg-white/10 backdrop-blur-md rounded-xl p-4 text-center border border-white/10 min-w-[110px]">
-            <i class="fas fa-users text-2xl text-brand-300 mb-1 block"></i>
-            <span class="text-xs text-brand-200 uppercase font-semibold">In Building</span>
-            <div class="text-xl font-bold font-mono" id="kioskCurrentInCount">0</div>
-          </div>
-          <div class="bg-white/10 backdrop-blur-md rounded-xl p-4 text-center border border-white/10 min-w-[110px]">
-            <i class="fas fa-book-open text-2xl text-brand-300 mb-1 block"></i>
-            <span class="text-xs text-brand-200 uppercase font-semibold">Books Available</span>
-            <div class="text-xl font-bold font-mono" id="kioskTotalTitlesCount">0</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <!-- GATE ATTENDANCE SCANNER MODULE -->
-        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center space-x-3 mb-4">
-              <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold">
-                <i class="fas fa-id-card text-lg"></i>
-              </div>
-              <div>
-                <h2 class="text-base font-bold text-slate-900">Attendance Gate Pass</h2>
-                <p class="text-xs text-slate-500">Record entry or exit using your Student ID</p>
-              </div>
+        <!-- STUDENT KIOSK VIEW -->
+        <div id="view-kiosk">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Self-Service Student Kiosk</h2>
+                <p class="text-gray-600">Scan or type your Student ID to check-in/out, or look up books.</p>
             </div>
 
-            <form onsubmit="handleAttendanceScan(event)" class="space-y-4">
-              <div>
-                <label for="gateStudentId" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Student ID Number</label>
-                <input type="text" id="gateStudentId" required placeholder="*-****" autocomplete="off"
-                  class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-mono text-lg uppercase transition">
-              </div>
-              <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                <i class="fas fa-right-to-bracket"></i>
-                <span>Process Gate Scan</span>
-              </button>
-            </form>
-          </div>
-
-            <div class="mt-6 text-center text-xs text-slate-400">
-                <p>Scan your ID card or type your Student ID to log entry/exit.</p>
-                <p>Attendance records are automatically updated in the system.</p>
-            </div>
-        </div>
-
-        <!-- PUBLIC BOOK CODE LOOKUP & BORROW REQUEST -->
-        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold">
-                <i class="fas fa-barcode text-lg"></i>
-              </div>
-              <div>
-                <h2 class="text-base font-bold text-slate-900">Book Lookup & Checkout</h2>
-                <p class="text-xs text-slate-500">Search by Book Code (BK-001) to verify availability</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Lookup Search Form -->
-          <div class="flex gap-2 mb-6">
-            <input type="text" id="lookupBookCodeInput" placeholder="Enter Book Code (BK-***)" 
-              class="flex-grow px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 font-mono text-sm uppercase">
-            <button onclick="performBookLookup()" class="bg-slate-900 hover:bg-slate-800 text-white font-medium px-5 py-2.5 rounded-xl transition text-sm flex items-center gap-2">
-              <i class="fas fa-magnifying-glass"></i>
-              <span>Search</span>
-            </button>
-          </div>
-
-          <!-- Book Details Display Panel -->
-          <div id="bookLookupResult" class="hidden border border-slate-200 rounded-xl p-5 bg-slate-50/50 space-y-4">
-            <div class="flex justify-between items-start">
-              <div>
-                <span id="resCategory" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-100 text-brand-800">Category</span>
-                <h3 id="resTitle" class="text-lg font-bold text-slate-900 mt-1">Book Title</h3>
-                <p id="resAuthor" class="text-sm text-slate-600">Author Name</p>
-              </div>
-              <span id="resBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Available</span>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 text-xs border-t border-slate-200">
-              <div>
-                <span class="text-slate-400 block font-medium">Book Code</span>
-                <span id="resCode" class="font-mono font-bold text-slate-800">BK-000</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block font-medium">ISBN Number</span>
-                <span id="resISBN" class="font-mono font-bold text-slate-800">---</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block font-medium">Available Copies</span>
-                <span id="resCopies" class="font-mono font-bold text-slate-800">0</span>
-              </div>
-            </div>
-
-            <!-- Borrow Request Form -->
-            <form id="borrowRequestForm" onsubmit="handleBorrowSubmit(event)" class="space-y-4 pt-2">
-              <input type="hidden" id="borrowTargetCode">
-              <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl text-xs text-amber-900 flex items-start space-x-3">
-                <i class="fas fa-circle-info text-amber-600 text-base mt-0.5"></i>
-                <div>
-                  <span class="font-bold block">Borrowing Terms</span>
-                  Books are issued for 7 calendar days. Please confirm your registered Student ID to finalize checkout.
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Attendance Gate -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">🚪 Attendance Gate Pass</h3>
+                    <p class="text-sm text-gray-500 mb-4">Record entry or exit using your Student ID.</p>
+                    <input type="text" id="gate-student-id" placeholder="Student ID Number" class="w-full p-3 border rounded-lg mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                    <button onclick="processGate()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition">Process Gate Scan</button>
+                    <div id="gate-msg" class="mt-3 text-sm text-center"></div>
                 </div>
-              </div>
 
-              <div class="flex gap-3">
-                <div class="flex-grow">
-                  <label for="borrowingStudentId" class="block text-xs font-semibold text-slate-600 mb-1">Your Student ID</label>
-                  <input type="text" id="borrowingStudentId" required placeholder="*-****" 
-                    class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 font-mono text-sm uppercase">
+                <!-- Book Lookup & Checkout -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">📚 Book Lookup & Checkout</h3>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="search-book-code" placeholder="Book Code (e.g., BK-001)" class="flex-1 p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="searchBook()" class="bg-gray-200 px-4 rounded-lg hover:bg-gray-300">Search</button>
+                    </div>
+                    
+                    <div id="book-details" class="hidden bg-gray-50 p-4 rounded-lg mb-4">
+                        <h4 id="book-title" class="font-bold text-lg"></h4>
+                        <p id="book-author" class="text-gray-600"></p>
+                        <p class="text-sm mt-2">Available Copies: <span id="book-available" class="font-bold text-green-600"></span></p>
+                    </div>
+
+                    <div class="border-t pt-4">
+                        <label class="text-sm font-medium text-gray-700">Your Student ID to Confirm Checkout</label>
+                        <input type="text" id="checkout-student-id" placeholder="Enter Student ID" class="w-full p-3 border rounded-lg mt-1 mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="confirmCheckout()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">Confirm Checkout (7 Days)</button>
+                        <div id="checkout-msg" class="mt-3 text-sm text-center"></div>
+                    </div>
                 </div>
-                <div class="flex items-end">
-                  <button type="submit" id="btnConfirmBorrow" class="bg-brand-700 hover:bg-brand-800 text-white font-semibold px-6 py-2.5 rounded-xl shadow transition text-sm flex items-center gap-2">
-                    <i class="fas fa-hand-holding-hand"></i>
-                    <span>Confirm Checkout</span>
-                  </button>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD VIEW -->
+        <div id="view-admin" class="hidden">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
+                    <p class="text-gray-500 text-sm">Total Books</p>
+                    <p id="stat-books" class="text-2xl font-bold text-blue-600">0</p>
                 </div>
-              </div>
-            </form>
-          </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
+                    <p class="text-gray-500 text-sm">Active Loans</p>
+                    <p id="stat-loans" class="text-2xl font-bold text-purple-600">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
+                    <p class="text-gray-500 text-sm">Today's Visits</p>
+                    <p id="stat-visits" class="text-2xl font-bold text-green-600">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border text-center">
+                    <p class="text-gray-500 text-sm">Currently Inside</p>
+                    <p id="stat-inside" class="text-2xl font-bold text-orange-600">0</p>
+                </div>
+            </div>
 
-          <!-- Empty Search State Placeholder -->
-          <div id="bookLookupPlaceholder" class="text-center py-12 px-4 border-2 border-dashed border-slate-200 rounded-xl">
-            <i class="fas fa-book-bookmark text-4xl text-slate-300 mb-3 block"></i>
-            <h3 class="text-sm font-semibold text-slate-700">No Book Selected</h3>
-            <p class="text-xs text-slate-400 max-w-sm mx-auto mt-1">Enter a valid book code above to inspect details and process a borrowing request.</p>
-          </div>
+            <div class="bg-white rounded-xl shadow-sm border">
+                <div class="flex border-b">
+                    <button onclick="switchAdminTab('books')" id="tab-books" class="px-6 py-3 tab-active">Inventory</button>
+                    <button onclick="switchAdminTab('loans')" id="tab-loans" class="px-6 py-3 text-gray-500">Active Loans</button>
+                    <button onclick="switchAdminTab('attendance')" id="tab-attendance" class="px-6 py-3 text-gray-500">Attendance</button>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Add Book Form -->
+                    <div id="admin-books" class="mb-6 p-4 bg-gray-50 rounded-lg">
+                        <h4 class="font-bold mb-3">Register New Book</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                            <input type="text" id="new-book-code" placeholder="Code" class="p-2 border rounded">
+                            <input type="text" id="new-book-title" placeholder="Title" class="p-2 border rounded">
+                            <input type="text" id="new-book-author" placeholder="Author" class="p-2 border rounded">
+                            <input type="text" id="new-book-category" placeholder="Category" class="p-2 border rounded">
+                            <button onclick="addBook()" class="bg-blue-600 text-white rounded hover:bg-blue-700">Add Book</button>
+                        </div>
+                    </div>
 
+                    <!-- Tables -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm" id="admin-table">
+                            <thead class="bg-gray-100 text-gray-600 uppercase text-xs"></thead>
+                            <tbody id="admin-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
+    </main>
 
-      </div>
-
+    <!-- Admin Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="bg-white p-6 rounded-xl shadow-xl w-96">
+            <h3 class="text-xl font-bold mb-4">Admin Authentication</h3>
+            <p class="text-sm text-gray-500 mb-4">Enter the administrative access key.</p>
+            <input type="password" id="admin-passcode" placeholder="Passcode Key" class="w-full p-3 border rounded-lg mb-4 outline-none focus:ring-2 focus:ring-blue-500">
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 py-2 border rounded-lg hover:bg-gray-50">Cancel</button>
+                <button onclick="verifyAdmin()" class="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Unlock</button>
+            </div>
+            <p id="auth-error" class="text-red-500 text-sm mt-2 text-center hidden">Invalid passcode</p>
+        </div>
     </div>
 
-
-    <!-- ======================================================================= -->
-    <!-- VIEW 2: ADMIN DASHBOARD & CONFIDENTIAL RECORDS                         -->
-    <!-- ======================================================================= -->
-    <div id="adminView" class="hidden space-y-8">
-      
-      <!-- Admin Subheader / CSV Operations Bar -->
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div>
-          <div class="flex items-center space-x-2">
-            <span class="bg-red-100 text-red-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Confidential</span>
-            <h2 class="text-xl font-bold text-slate-900">Administrative Workspace</h2>
-          </div>
-          <p class="text-xs text-slate-500 mt-1">Manage catalog inventory, inspect active loans, and review attendance logs.</p>
-        </div>
-
-        <!-- CSV Export Buttons -->
-        <div class="flex flex-wrap gap-2">
-          <button onclick="exportCSV('books')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
-            <i class="fas fa-file-csv"></i>
-            <span>Export Books CSV</span>
-          </button>
-          <button onclick="exportCSV('borrow')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
-            <i class="fas fa-file-csv"></i>
-            <span>Export Loans CSV</span>
-          </button>
-          <button onclick="exportCSV('attendance')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
-            <i class="fas fa-file-csv"></i>
-            <span>Export Attendance CSV</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Metrics Summary Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Total Book Titles</span>
-            <span class="text-2xl font-extrabold text-slate-900 font-mono mt-1 block" id="statTotalBooks">0</span>
-          </div>
-          <div class="w-12 h-12 bg-brand-50 text-brand-700 rounded-xl flex items-center justify-center text-xl">
-            <i class="fas fa-book"></i>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Active Loans</span>
-            <span class="text-2xl font-extrabold text-slate-900 font-mono mt-1 block" id="statActiveLoans">0</span>
-          </div>
-          <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl">
-            <i class="fas fa-hand-holding-book"></i>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Today's Visits</span>
-            <span class="text-2xl font-extrabold text-slate-900 font-mono mt-1 block" id="statTodayVisits">0</span>
-          </div>
-          <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl">
-            <i class="fas fa-user-check"></i>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Currently Inside</span>
-            <span class="text-2xl font-extrabold text-slate-900 font-mono mt-1 block" id="statCurrentlyInside">0</span>
-          </div>
-          <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
-            <i class="fas fa-building-user"></i>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Admin Tab Navigation Options -->
-      <div class="border-b border-slate-200 flex space-x-8">
-        <button onclick="switchAdminTab('inventory')" id="tabBtnInventory" class="py-3 text-sm font-semibold border-b-2 border-brand-700 text-brand-800 flex items-center gap-2">
-          <i class="fas fa-boxes-stacked"></i>
-          <span>Book Inventory Catalog</span>
-        </button>
-        <button onclick="switchAdminTab('loans')" id="tabBtnLoans" class="py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">
-          <i class="fas fa-clipboard-list"></i>
-          <span>Active Borrow Records</span>
-        </button>
-        <button onclick="switchAdminTab('attendance')" id="tabBtnAttendance" class="py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">
-          <i class="fas fa-user-clock"></i>
-          <span>Student Attendance Logs</span>
-        </button>
-      </div>
-
-      <!-- ADMIN TAB 1: BOOK INVENTORY CATALOG MANAGEMENT -->
-      <div id="adminTabInventory" class="space-y-6">
-        
-        <!-- Add New Book Form Collapsible -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <i class="fas fa-plus-circle text-brand-600"></i>
-            <span>Register New Book Title</span>
-          </h3>
-          <form onsubmit="handleAddNewBook(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div>
-              <label for="newCode" class="block text-xs font-semibold text-slate-600 mb-1">Book Code</label>
-              <input type="text" id="newCode" required placeholder="BK-005" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs uppercase font-mono">
-            </div>
-            <div class="sm:col-span-2">
-              <label for="newTitle" class="block text-xs font-semibold text-slate-600 mb-1">Book Title</label>
-              <input type="text" id="newTitle" required placeholder="To Kill a Mockingbird" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
-            </div>
-            <div>
-              <label for="newAuthor" class="block text-xs font-semibold text-slate-600 mb-1">Author</label>
-              <input type="text" id="newAuthor" required placeholder="Harper Lee" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
-            </div>
-            <div>
-              <label for="newCategory" class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-              <input type="text" id="newCategory" required placeholder="Fiction" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs">
-            </div>
-            <div class="flex items-end">
-              <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-semibold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
-                <i class="fas fa-plus"></i>
-                <span>Add Book</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Inventory Table -->
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-600 uppercase font-semibold">
-                  <th class="py-3 px-4">Code</th>
-                  <th class="py-3 px-4">Title & Author</th>
-                  <th class="py-3 px-4">Category</th>
-                  <th class="py-3 px-4">ISBN</th>
-                  <th class="py-3 px-4 text-center">Available Copies</th>
-                  <th class="py-3 px-4 text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="inventoryTableBody" class="divide-y divide-slate-100">
-                <!-- Dynamically rendered rows -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- ADMIN TAB 2: ACTIVE BORROW RECORDS -->
-      <div id="adminTabLoans" class="hidden space-y-6">
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-600 uppercase font-semibold">
-                  <th class="py-3 px-4">Tx ID</th>
-                  <th class="py-3 px-4">Book Details</th>
-                  <th class="py-3 px-4">Borrower Student</th>
-                  <th class="py-3 px-4">Issued Date</th>
-                  <th class="py-3 px-4">Due Date</th>
-                  <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody id="loansTableBody" class="divide-y divide-slate-100">
-                <!-- Dynamically rendered rows -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ADMIN TAB 3: ATTENDANCE LOGS -->
-      <div id="adminTabAttendance" class="hidden space-y-6">
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-600 uppercase font-semibold">
-                  <th class="py-3 px-4">Student ID</th>
-                  <th class="py-3 px-4">Student Name</th>
-                  <th class="py-3 px-4">Date</th>
-                  <th class="py-3 px-4">Time In</th>
-                  <th class="py-3 px-4">Time Out</th>
-                  <th class="py-3 px-4">Building Status</th>
-                </tr>
-              </thead>
-              <tbody id="attendanceTableBody" class="divide-y divide-slate-100">
-                <!-- Dynamically rendered rows -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-  </main>
-
-  <!-- ========================================================================= -->
-  <!-- ADMIN PASSCODE MODAL DIALOG                                              -->
-  <!-- ========================================================================= -->
-  <div id="adminAuthModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 space-y-5">
-      <div class="text-center">
-        <div class="w-12 h-12 bg-red-100 text-red-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-xl">
-          <i class="fas fa-user-lock"></i>
-        </div>
-        <h3 class="text-lg font-bold text-slate-900">Admin Authentication Required</h3>
-        <p class="text-xs text-slate-500 mt-1">Please enter the administrative access key to inspect confidential records.</p>
-      </div>
-
-      <form onsubmit="verifyAdminPasscode(event)" class="space-y-4">
-        <div>
-          <label for="adminPinInput" class="block text-xs font-semibold text-slate-600 mb-1">Passcode Key</label>
-          <input type="password" id="adminPinInput" required placeholder="Enter PIN" autofocus
-            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-center text-lg tracking-widest font-mono focus:ring-2 focus:ring-brand-500">
-        </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeAdminModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-xs transition">
-            Cancel
-          </button>
-          <button type="submit" class="w-1/2 bg-brand-700 hover:bg-brand-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow transition">
-            Unlock Access
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto px-4">
-      <p>&copy; 2026 Prima Library Management System.</p>
-    </div>
-  </footer>
-
-
-  <!-- ========================================================================= -->
-  <!-- JAVASCRIPT SYSTEM LOGIC & CONFIGURABLE DATABASES                         -->
-  <!-- ========================================================================= -->
-  <script>
-    // Helper function to get today's date in YYYY-MM-DD format
-    function getTodayDateString() {
-      const today = new Date();
-      const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, '0');
-      const day = String(today.getDate()).padStart(2, '0');
-      return ${year}-${month}-${day};
-    }
-
-    // =========================================================================
-    // USER CONFIGURATION: EDIT YOUR STUDENT DATABASE & BOOK CATALOG HERE
-    // =========================================================================
-
-    // 1. Registered Student Master Database
-    // Add/Update student records using the exact ID format: YY-XXXXX (e.g., "25-12345")
-    const studentDatabase = [
-      { id: "25-19115", name: "Roxanne Panergalin", email: "cpe.panergalin.roxanne.a@gmail.com" },
-      { id: "25-19338", name: "Jubilee Azusano", email: "" },
-      { id: "25-18261", name: "Erica Nathalie Tamayo", email: "" },
-      // <-- Add additional students here using the format: { id: "25-19120", name: "Student Name", email: "email@example.edu" }
-    ];
-
-    // 2. Book Master Inventory Catalog
-    let bookInventory = [
-      { code: "BK-001", title: "Pride and Prejudice", author: "Jane Austen", category: "Classic Literature", isbn: "978-0141439518", copies: 4 },
-
-      // <-- Add additional books following this format
-    ];
-
-    // 3. Admin Passcode Configuration
-    const ADMIN_PASSCODE = "1026";
-
-    // Dynamic State Management Arrays
-    let attendanceLogs = [
-      
-    ];
-
-    let borrowRecords = [
-
-    ];
-
-    let currentRole = 'kiosk'; // 'kiosk' or 'admin'
-
-    // =========================================================================
-    // INITIALIZATION & EVENT LISTENERS
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      renderDemoBadges();
-      refreshKioskStats();
-      renderAdminTables();
-      updateAdminMetrics();
-    });
-
-    // Custom UI Toast Alert Notification
-    function showAlert(message, type = 'info') {
-      const container = document.getElementById('alertContainer');
-      const toast = document.createElement('div');
-      
-      const colors = {
-        success: 'bg-emerald-800 text-white border-emerald-700',
-        error: 'bg-red-800 text-white border-red-700',
-        info: 'bg-brand-900 text-white border-brand-800'
-      };
-
-      toast.className = p-4 rounded-xl border shadow-lg text-xs font-medium flex items-center justify-between transition-all transform translate-y-2 pointer-events-auto ${colors[type] || colors.info};
-      toast.innerHTML = `
-        <div class="flex items-center space-x-2">
-          <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info'} text-sm"></i>
-          <span>${message}</span>
-        </div>
-      `;
-
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 4000);
-    }
-
-    // Populate Demo Student ID Badges in Kiosk
-    function renderDemoBadges() {
-      const container = document.getElementById('demoIdBadges');
-      container.innerHTML = studentDatabase.map(s => `
-        <button onclick="fillGateId('${s.id}')" class="bg-white hover:bg-slate-100 text-slate-700 px-2 py-1 rounded border border-slate-200 transition">
-          ${s.id} (${s.name.split(' ')[0]})
-        </button>
-      `).join('');
-    }
-
-    function fillGateId(id) {
-      document.getElementById('gateStudentId').value = id;
-    }
-
-    // =========================================================================
-    // ROLE SWITCHING & AUTHENTICATION LOGIC
-    // =========================================================================
-    function switchRole(role) {
-      currentRole = role;
-      const kioskView = document.getElementById('kioskView');
-      const adminView = document.getElementById('adminView');
-      const btnKiosk = document.getElementById('roleBtnKiosk');
-      const btnAdmin = document.getElementById('roleBtnAdmin');
-
-      if (role === 'kiosk') {
-        kioskView.classList.remove('hidden');
-        adminView.classList.add('hidden');
-        btnKiosk.classList.add('active');
-        btnAdmin.classList.remove('active');
-      } else {
-        kioskView.classList.add('hidden');
-        adminView.classList.remove('hidden');
-        btnAdmin.classList.add('active');
-        btnKiosk.classList.remove('active');
-      }
-    }
-
-    function requestAdminAccess() {
-      if (currentRole === 'admin') return;
-      document.getElementById('adminAuthModal').classList.remove('hidden');
-      document.getElementById('adminPinInput').focus();
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminAuthModal').classList.add('hidden');
-      document.getElementById('adminPinInput').value = '';
-    }
-
-    function verifyAdminPasscode(e) {
-      e.preventDefault();
-      const enteredPin = document.getElementById('adminPinInput').value;
-      if (enteredPin === ADMIN_PASSCODE) {
-        closeAdminModal();
-        switchRole('admin');
-        showAlert("Admin Access Granted. Confidential logs unlocked.", "success");
-      } else {
-        showAlert("Invalid Admin Passcode key. Access Denied.", "error");
-        document.getElementById('adminPinInput').value = '';
-      }
-    }
-
-    // =========================================================================
-    // GATE ATTENDANCE LOGIC (CHECK-IN / CHECK-OUT)
-    // =========================================================================
-    function handleAttendanceScan(e) {
-      e.preventDefault();
-      const inputEl = document.getElementById('gateStudentId');
-      const studentId = inputEl.value.trim().toUpperCase();
-
-      if (!studentId) return;
-
-      // Match against master student database
-      const student = studentDatabase.find(s => s.id === studentId);
-
-      if (!student) {
-        showAlert(Student ID "${studentId}" is not registered in system records., "error");
-        return;
-      }
-
-      const today = getTodayDateString();
-      const currentTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      // Check if student has an active session today
-      const existingActiveLog = attendanceLogs.find(
-        log => log.id === studentId && log.status === 'INSIDE'
-      );
-
-      if (existingActiveLog) {
-        // Process Check-Out
-        existingActiveLog.timeOut = currentTime;
-        existingActiveLog.status = 'CHECKED OUT';
-        showAlert(Goodbye, ${student.name}! Checked-OUT at ${currentTime}, "info");
-      } else {
-        // Process New Check-In
-        attendanceLogs.unshift({
-          id: student.id,
-          name: student.name,
-          date: today,
-          timeIn: currentTime,
-          timeOut: '---',
-          status: 'INSIDE'
-        });
-        showAlert(Welcome, ${student.name}! Checked-IN at ${currentTime}, "success");
-      }
-
-      inputEl.value = '';
-      refreshKioskStats();
-      renderAdminTables();
-      updateAdminMetrics();
-    }
-
-    // Refresh Kiosk Dashboard Counters
-    function refreshKioskStats() {
-      const currentInside = attendanceLogs.filter(l => l.status === 'INSIDE').length;
-      document.getElementById('kioskCurrentInCount').textContent = currentInside;
-      document.getElementById('kioskTotalTitlesCount').textContent = bookInventory.length;
-    }
-
-    // =========================================================================
-    // PUBLIC BOOK LOOKUP & BORROWING SYSTEM
-    // =========================================================================
-    function performBookLookup() {
-      const codeInput = document.getElementById('lookupBookCodeInput').value.trim().toUpperCase();
-      const resultPanel = document.getElementById('bookLookupResult');
-      const placeholderPanel = document.getElementById('bookLookupPlaceholder');
-
-      if (!codeInput) {
-        showAlert("Please type a valid Book Code to search.", "error");
-        return;
-      }
-
-      const book = bookInventory.find(b => b.code === codeInput);
-
-      if (!book) {
-        showAlert(Book code "${codeInput}" not found in inventory., "error");
-        resultPanel.classList.add('hidden');
-        placeholderPanel.classList.remove('hidden');
-        return;
-      }
-
-      // Populate Display
-      document.getElementById('resTitle').textContent = book.title;
-      document.getElementById('resAuthor').textContent = By ${book.author};
-      document.getElementById('resCategory').textContent = book.category;
-      document.getElementById('resCode').textContent = book.code;
-      document.getElementById('resISBN').textContent = book.isbn;
-      document.getElementById('resCopies').textContent = book.copies;
-      document.getElementById('borrowTargetCode').value = book.code;
-
-      const badge = document.getElementById('resBadge');
-      const btnBorrow = document.getElementById('btnConfirmBorrow');
-
-      if (book.copies > 0) {
-        badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
-        badge.textContent = "Available for Rent";
-        btnBorrow.disabled = false;
-        btnBorrow.classList.remove('opacity-50', 'cursor-not-allowed');
-      } else {
-        badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800";
-        badge.textContent = "Out of Stock";
-        btnBorrow.disabled = true;
-        btnBorrow.classList.add('opacity-50', 'cursor-not-allowed');
-      }
-
-      placeholderPanel.classList.add('hidden');
-      resultPanel.classList.remove('hidden');
-    }
-
-    function handleBorrowSubmit(e) {
-      e.preventDefault();
-      const targetCode = document.getElementById('borrowTargetCode').value;
-      const studentId = document.getElementById('borrowingStudentId').value.trim().toUpperCase();
-
-      const student = studentDatabase.find(s => s.id === studentId);
-      if (!student) {
-        showAlert(Student ID "${studentId}" is not recognized in system records., "error");
-        return;
-      }
-
-      const book = bookInventory.find(b => b.code === targetCode);
-      if (!book || book.copies <= 0) {
-        showAlert("This book is currently unavailable for borrowing.", "error");
-        return;
-      }
-
-      // Decrement copies
-      book.copies -= 1;
-
-      // Dates calculation
-      const issueDate = new Date();
-      const dueDate = new Date();
-      dueDate.setDate(issueDate.getDate() + 7);
-
-      const formatD = d => d.toISOString().split('T')[0];
-
-      // Add to Borrow Records
-      borrowRecords.unshift({
-        txId: TX-${Math.floor(100 + Math.random() * 900)},
-        bookCode: book.code,
-        bookTitle: book.title,
-        studentId: student.id,
-        studentName: student.name,
-        issueDate: formatD(issueDate),
-        dueDate: formatD(dueDate),
-        status: 'BORROWED'
-      });
-
-      showAlert(Book successfully checked out to ${student.name}! Due in 7 days., "success");
-      
-      // Reset Lookup UI
-      document.getElementById('borrowingStudentId').value = '';
-      performBookLookup();
-      renderAdminTables();
-      updateAdminMetrics();
-    }
-
-    // =========================================================================
-    // ADMIN DASHBOARD RENDERING & MANAGEMENT
-    // =========================================================================
-    function switchAdminTab(tab) {
-      const tabs = ['inventory', 'loans', 'attendance'];
-      tabs.forEach(t => {
-        document.getElementById(adminTab${t.charAt(0).toUpperCase() + t.slice(1)}).classList.add('hidden');
-        document.getElementById(tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}).className = "py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2";
-      });
-
-      document.getElementById(adminTab${tab.charAt(0).toUpperCase() + tab.slice(1)}).classList.remove('hidden');
-      document.getElementById(tabBtn${tab.charAt(0).toUpperCase() + tab.slice(1)}).className = "py-3 text-sm font-semibold border-b-2 border-brand-700 text-brand-800 flex items-center gap-2";
-    }
-
-    function renderAdminTables() {
-      // 1. Inventory Table
-      const invBody = document.getElementById('inventoryTableBody');
-      invBody.innerHTML = bookInventory.map(b => `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-4 font-mono font-bold text-slate-800">${b.code}</td>
-          <td class="py-3 px-4">
-            <span class="font-bold text-slate-900 block">${b.title}</span>
-            <span class="text-slate-500 text-[11px]">${b.author}</span>
-          </td>
-          <td class="py-3 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">${b.category}</span></td>
-          <td class="py-3 px-4 font-mono text-slate-500">${b.isbn}</td>
-          <td class="py-3 px-4 text-center font-mono font-bold ${b.copies > 0 ? 'text-emerald-700' : 'text-red-600'}">${b.copies}</td>
-          <td class="py-3 px-4 text-center">
-            <button onclick="adjustBookCopies('${b.code}', 1)" class="text-brand-700 hover:text-brand-900 font-bold px-1.5">+1</button>
-            <button onclick="adjustBookCopies('${b.code}', -1)" class="text-red-600 hover:text-red-800 font-bold px-1.5">-1</button>
-          </td>
-        </tr>
-      `).join('');
-
-      // 2. Loans Table
-      const loansBody = document.getElementById('loansTableBody');
-      loansBody.innerHTML = borrowRecords.map(r => `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-4 font-mono font-bold text-slate-800">${r.txId}</td>
-          <td class="py-3 px-4">
-            <span class="font-bold text-slate-900 block">${r.bookTitle}</span>
-            <span class="text-slate-500 font-mono text-[11px]">${r.bookCode}</span>
-          </td>
-          <td class="py-3 px-4">
-            <span class="font-semibold text-slate-800 block">${r.studentName}</span>
-            <span class="text-slate-500 font-mono text-[11px]">${r.studentId}</span>
-          </td>
-          <td class="py-3 px-4 font-mono text-slate-600">${r.issueDate}</td>
-          <td class="py-3 px-4 font-mono text-slate-600">${r.dueDate}</td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'BORROWED' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-              ${r.status}
-            </span>
-          </td>
-          <td class="py-3 px-4 text-center">
-            ${r.status === 'BORROWED' ? `
-              <button onclick="returnBookLoan('${r.txId}')" class="bg-brand-50 hover:bg-brand-100 text-brand-800 px-2.5 py-1 rounded text-[11px] font-semibold border border-brand-200 transition">
-                Mark Returned
-              </button>
-            ` : '<span class="text-slate-400">Resolved</span>'}
-          </td>
-        </tr>
-      `).join('');
-
-      // 3. Attendance Table
-      const attBody = document.getElementById('attendanceTableBody');
-      attBody.innerHTML = attendanceLogs.map(a => `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-4 font-mono font-bold text-slate-800">${a.id}</td>
-          <td class="py-3 px-4 font-medium text-slate-900">${a.name}</td>
-          <td class="py-3 px-4 font-mono text-slate-600">${a.date}</td>
-          <td class="py-3 px-4 font-mono text-emerald-700">${a.timeIn}</td>
-          <td class="py-3 px-4 font-mono text-slate-500">${a.timeOut}</td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.status === 'INSIDE' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
-              ${a.status}
-            </span>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function updateAdminMetrics() {
-      document.getElementById('statTotalBooks').textContent = bookInventory.length;
-      document.getElementById('statActiveLoans').textContent = borrowRecords.filter(r => r.status === 'BORROWED').length;
-      
-      const today = getTodayDateString();
-      document.getElementById('statTodayVisits').textContent = attendanceLogs.filter(a => a.date === today).length;
-      document.getElementById('statCurrentlyInside').textContent = attendanceLogs.filter(a => a.status === 'INSIDE').length;
-    }
-
-    function handleAddNewBook(e) {
-      e.preventDefault();
-      const code = document.getElementById('newCode').value.trim().toUpperCase();
-      const title = document.getElementById('newTitle').value.trim();
-      const author = document.getElementById('newAuthor').value.trim();
-      const category = document.getElementById('newCategory').value.trim();
-
-      if (bookInventory.some(b => b.code === code)) {
-        showAlert(Book code "${code}" already exists in inventory., "error");
-        return;
-      }
-
-      bookInventory.unshift({
-        code,
-        title,
-        author,
-        category,
-        isbn: 978-${Math.floor(1000000000 + Math.random() * 9000000000)},
-        copies: 3
-      });
-
-      showAlert(Book "${title}" added to master inventory., "success");
-      e.target.reset();
-      renderAdminTables();
-      updateAdminMetrics();
-      refreshKioskStats();
-    }
-
-    function adjustBookCopies(code, delta) {
-      const book = bookInventory.find(b => b.code === code);
-      if (book) {
-        book.copies = Math.max(0, book.copies + delta);
-        renderAdminTables();
-      }
-    }
-
-    function returnBookLoan(txId) {
-      const record = borrowRecords.find(r => r.txId === txId);
-      if (record && record.status === 'BORROWED') {
-        record.status = 'RETURNED';
-        const book = bookInventory.find(b => b.code === record.bookCode);
-        if (book) book.copies += 1;
-
-        showAlert(Book "${record.bookTitle}" marked as returned., "success");
-        renderAdminTables();
-        updateAdminMetrics();
-      }
-    }
-
-    // =========================================================================
-    // EXPORT RECORDS TO CSV FILES
-    // =========================================================================
-    function exportCSV(type) {
-      let csvContent = "";
-      let filename = "";
-
-      if (type === 'books') {
-        filename = "books_inventory.csv";
-        csvContent = "Book Code,Title,Author,Category,ISBN,Copies\n" +
-          bookInventory.map(b => "${b.code}","${b.title}","${b.author}","${b.category}","${b.isbn}",${b.copies}).join("\n");
-      } else if (type === 'borrow') {
-        filename = "borrow_records.csv";
-        csvContent = "Tx ID,Book Code,Book Title,Student ID,Student Name,Issue Date,Due Date,Status\n" +
-          borrowRecords.map(r => "${r.txId}","${r.bookCode}","${r.bookTitle}","${r.studentId}","${r.studentName}","${r.issueDate}","${r.dueDate}","${r.status}").join("\n");
-      } else if (type === 'attendance') {
-        filename = "attendance_logs.csv";
-        csvContent = "Student ID,Student Name,Date,Time In,Time Out,Status\n" +
-          attendanceLogs.map(a => "${a.id}","${a.name}","${a.date}","${a.timeIn}","${a.timeOut}","${a.status}").join("\n");
-      }
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", filename);
-      link.style.visibility = 'hidden';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      showAlert(Exported ${filename} successfully., "success");
-    }
-  </script>
+    <script>
+        // --- State ---
+        let currentAdminTab = 'books';
+        let selectedBookCode = null;
+
+        // --- Navigation ---
+        function switchView(view) {
+            document.getElementById('view-kiosk').classList.toggle('hidden', view !== 'kiosk');
+            document.getElementById('view-admin').classList.toggle('hidden', view !== 'admin');
+            document.getElementById('nav-kiosk').className = view === 'kiosk' ? 'font-medium text-blue-700 border-b-2 border-blue-700 pb-1' : 'font-medium text-gray-500';
+            document.getElementById('nav-admin').className = view === 'admin' ? 'font-medium text-blue-700 border-b-2 border-blue-700 pb-1' : 'font-medium text-gray-500';
+            if (view === 'admin') loadAdminData();
+        }
+
+        // --- Kiosk Logic ---
+        async function processGate() {
+            const id = document.getElementById('gate-student-id').value.trim();
+            const msgEl = document.getElementById('gate-msg');
+            if (!id) return showMsg(msgEl, 'Please enter a Student ID', 'red');
+            
+            const res = await fetch('/api/attendance', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ studentId: id }) });
+            const data = await res.json();
+            showMsg(msgEl, data.message, data.success ? 'green' : 'red');
+            document.getElementById('gate-student-id').value = '';
+        }
+
+        async function searchBook() {
+            const code = document.getElementById('search-book-code').value.trim();
+            const detailsEl = document.getElementById('book-details');
+            if (!code) return;
+            
+            const res = await fetch(`/api/books?code=${code}`);
+            if (res.ok) {
+                const book = await res.json();
+                selectedBookCode = book.code;
+                document.getElementById('book-title').innerText = book.title;
+                document.getElementById('book-author').innerText = `by ${book.author}`;
+                document.getElementById('book-available').innerText = book.available;
+                detailsEl.classList.remove('hidden');
+            } else {
+                detailsEl.classList.add('hidden');
+                alert('Book not found.');
+            }
+        }
+
+        async function confirmCheckout() {
+            const studentId = document.getElementById('checkout-student-id').value.trim();
+            const msgEl = document.getElementById('checkout-msg');
+            if (!selectedBookCode) return showMsg(msgEl, 'Please search and select a book first.', 'red');
+            if (!studentId) return showMsg(msgEl, 'Please enter your Student ID.', 'red');
+
+            const res = await fetch('/api/checkout', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bookCode: selectedBookCode, studentId }) });
+            const data = await res.json();
+            if (data.success) {
+                showMsg(msgEl, `Success! Due date: ${data.loan.dueDate}`, 'green');
+                document.getElementById('checkout-student-id').value = '';
+                searchBook(); // Refresh book details
+            } else {
+                showMsg(msgEl, data.error, 'red');
+            }
+        }
+
+        // --- Admin Logic ---
+        function promptAdminAuth() {
+            document.getElementById('auth-modal').classList.add('active');
+        }
+        function closeModal() {
+            document.getElementById('auth-modal').classList.remove('active');
+            document.getElementById('auth-error').classList.add('hidden');
+        }
+        async function verifyAdmin() {
+            const pass = document.getElementById('admin-passcode').value;
+            const res = await fetch('/api/admin/auth', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ passcode: pass }) });
+            if (res.ok) {
+                closeModal();
+                switchView('admin');
+            } else {
+                document.getElementById('auth-error').classList.remove('hidden');
+            }
+        }
+
+        async function loadAdminData() {
+            // Stats
+            const stats = await (await fetch('/api/stats')).json();
+            document.getElementById('stat-books').innerText = stats.totalBooks;
+            document.getElementById('stat-loans').innerText = stats.activeLoans;
+            document.getElementById('stat-visits').innerText = stats.todayVisits;
+            document.getElementById('stat-inside').innerText = stats.currentlyInside;
+            
+            loadAdminTab();
+        }
+
+        function switchAdminTab(tab) {
+            currentAdminTab = tab;
+            ['books', 'loans', 'attendance'].forEach(t => {
+                document.getElementById(`tab-${t}`).className = t === tab ? 'px-6 py-3 tab-active' : 'px-6 py-3 text-gray-500';
+            });
+            document.getElementById('admin-books').classList.toggle('hidden', tab !== 'books');
+            loadAdminTab();
+        }
+
+        async function loadAdminTab() {
+            const table = document.getElementById('admin-table');
+            const thead = table.querySelector('thead');
+            const tbody = document.getElementById('admin-table-body');
+            thead.innerHTML = ''; tbody.innerHTML = '';
+
+            if (currentAdminTab === 'books') {
+                thead.innerHTML = '<tr><th class="p-3">Code</th><th class="p-3">Title & Author</th><th class="p-3">Category</th><th class="p-3">Available</th></tr>';
+                const books = await (await fetch('/api/books')).json();
+                books.forEach(b => {
+                    tbody.innerHTML += `<tr class="border-b"><td class="p-3 font-mono">${b.code}</td><td class="p-3">${b.title} <br><span class="text-xs text-gray-500">${b.author}</span></td><td class="p-3">${b.category}</td><td class="p-3 font-bold ${b.available > 0 ? 'text-green-600' : 'text-red-600'}">${b.available}</td></tr>`;
+                });
+            } else if (currentAdminTab === 'loans') {
+                thead.innerHTML = '<tr><th class="p-3">Tx ID</th><th class="p-3">Book</th><th class="p-3">Student</th><th class="p-3">Due Date</th><th class="p-3">Status</th></tr>';
+                const loans = await (await fetch('/api/loans')).json();
+                loans.forEach(l => {
+                    tbody.innerHTML += `<tr class="border-b"><td class="p-3 font-mono text-xs">${l.id}</td><td class="p-3">${l.bookTitle}</td><td class="p-3">${l.studentId}</td><td class="p-3">${l.dueDate}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${l.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100'}">${l.status}</span></td></tr>`;
+                });
+            } else {
+                thead.innerHTML = '<tr><th class="p-3">Student ID</th><th class="p-3">Date</th><th class="p-3">Time In</th><th class="p-3">Time Out</th><th class="p-3">Status</th></tr>';
+                const logs = await (await fetch('/api/attendance-logs')).json();
+                logs.reverse().forEach(a => {
+                    tbody.innerHTML += `<tr class="border-b"><td class="p-3">${a.studentId}</td><td class="p-3">${a.date}</td><td class="p-3">${a.timeIn}</td><td class="p-3">${a.timeOut || '-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${a.action === 'in' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100'}">${a.action.toUpperCase()}</span></td></tr>`;
+                });
+            }
+        }
+
+        async function addBook() {
+            const code = document.getElementById('new-book-code').value.trim();
+            const title = document.getElementById('new-book-title').value.trim();
+            const author = document.getElementById('new-book-author').value.trim();
+            const category = document.getElementById('new-book-category').value.trim();
+            
+            if (!code || !title) return alert('Code and Title are required');
+
+            await fetch('/api/books', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ code, title, author, category }) });
+            alert('Book added!');
+            loadAdminData();
+        }
+
+        // --- Helpers ---
+        function showMsg(el, msg, color) {
+            el.innerText = msg;
+            el.className = `mt-3 text-sm text-center text-${color}-600`;
+            setTimeout(() => el.innerText = '', 4000);
+        }
+    </script>
 </body>
 </html>
