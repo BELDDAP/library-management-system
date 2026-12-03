@@ -1,4 +1,3 @@
-```
 # Prima Library Management System - Documentation
 
 ## 1. Project Overview & Architecture
@@ -122,4 +121,3 @@ Let:
 *   **Algorithm**: Linear search to find the book, linear search to find the student, then updates the book's availability and pushes a new loan.
 *   **Time Complexity**: **$O(B + S)$**.
 *   **Space Complexity**: $O(1)$ auxiliary space.
-```
