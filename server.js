@@ -16,12 +16,12 @@ function getDB() {
     if (!fs.existsSync(DB_FILE)) {
         const initialData = {
             students: [
-                { id: 'STU-001', name: 'John Doe', courseAndSection: 'BSIT - 1A' },
-                { id: 'STU-002', name: 'Jane Smith', courseAndSection: 'BSCS - 2B' }
+                { id: '25-21348', name: 'Joacquin Lawrence A. De Guzman', courseAndSection: 'BSCPE - 2A' },
+                { id: '24-31406', name: 'Leslia Jill Aika P. Lacap', courseAndSection: 'BSIE - 3B' }
             ],
             books: [
-                { code: 'BK-001', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', category: 'Fiction', isbn: '9780743273565', available: 3 },
-                { code: 'BK-002', title: '1984', author: 'George Orwell', category: 'Dystopian', isbn: '9780451524935', available: 2 }
+                { code: 'BK-001', title: 'I miss you', author: 'Joacquin Lawrence A. De Guzman', category: 'Fiction', isbn: '9780743273565', available: 3 },
+                { code: 'BK-002', title: 'Merry Christmas', author: 'Daril Solares', category: 'Dystopian', isbn: '9780451524935', available: 2 }
             ],
             loans: [],
             attendance: [],
